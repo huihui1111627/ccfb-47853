@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>森林资源复查 · 长作业进度</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1 id="jobName">长作业进度监控</h1>
+    <div class="sub" id="jobMeta"></div>
+  </div>
+  <div class="status-pill" id="statePill">—</div>
+</header>
+
+<!-- 停滞告警横幅 -->
+<section id="stallBanner" class="stall-banner hidden">
+  <strong>⚠ 检测到停滞</strong>
+  <div id="stallDetail"></div>
+</section>
+
+<!-- 整体进度三口径 -->
+<section class="card">
+  <h2>整体进度（三种口径）</h2>
+  <div class="overall-grid">
+    <div class="metric">
+      <div class="metric-label">按已处理样地块数</div>
+      <div class="big" id="mPlots">—</div>
+      <div class="bar"><div class="fill plots" id="barPlots"></div></div>
+      <div class="count" id="cPlots"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">按已读字节</div>
+      <div class="big" id="mBytes">—</div>
+      <div class="bar"><div class="fill bytes" id="barBytes"></div></div>
+      <div class="count" id="cBytes"></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">按已完成阶段数</div>
+      <div class="big" id="mStages">—</div>
+      <div class="bar"><div class="fill stages" id="barStages"></div></div>
+      <div class="count" id="cStages"></div>
+    </div>
+  </div>
+
+  <!-- 综合进度 + 未知总量的确认下界/推测上界 -->
+  <div class="composite">
+    <div class="composite-head">
+      <span>加权综合进度</span>
+      <span id="compositePct" class="big-inline">—</span>
+      <span id="unknownBadge" class="badge hidden">含未知总量阶段</span>
+    </div>
+    <div class="bar composite-bar">
+      <div class="fill lower" id="barLower"></div>
+      <div class="fill band" id="barBand"></div>
+    </div>
+    <div class="legend">
+      <span><i class="sw lower"></i>确认下界（仅已知工作量）</span>
+      <span><i class="sw band"></i>推测区间（含未知阶段预估）</span>
+    </div>
+  </div>
+
+  <!-- 口径差异解释 -->
+  <div class="divergence">
+    <div class="divergence-head">
+      三口径差异：<span id="gapVal">—</span>
+    </div>
+    <ul id="reasons"></ul>
+  </div>
+</section>
+
+<!-- ETA 预估 -->
+<section class="card">
+  <h2>预计还要多久</h2>
+  <div class="eta-grid">
+    <div><div class="metric-label">预计剩余</div><div class="big" id="etaRemain">—</div></div>
+    <div><div class="metric-label">预计完成时刻</div><div class="big" id="etaAt">—</div></div>
+    <div><div class="metric-label">预估方式</div><div class="big" id="etaMethod">—</div></div>
+    <div>
+      <div class="metric-label">置信度</div>
+      <div class="big" id="etaConf">—</div>
+      <div class="bar conf-bar"><div class="fill conf" id="barConf"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 分阶段进度 -->
+<section class="card">
+  <h2>各阶段进度</h2>
+  <table class="stage-table">
+    <thead>
+      <tr>
+        <th>阶段</th><th>状态</th><th>权重</th><th>块进度</th><th>字节进度</th>
+        <th>速度(块/秒)</th><th>停滞时限</th><th>停滞</th>
+      </tr>
+    </thead>
+    <tbody id="stageBody"></tbody>
+  </table>
+</section>
+
+<!-- 曲线 -->
+<section class="card">
+  <div class="card-head">
+    <h2>预估值与进度随时间变化</h2>
+    <div class="toggle">
+      <label><input type="radio" name="curve" value="progress" checked /> 综合进度</label>
+      <label><input type="radio" name="curve" value="eta" /> 预估剩余(秒)</label>
+    </div>
+  </div>
+  <svg id="curveSvg" viewBox="0 0 900 300" preserveAspectRatio="none"></svg>
+</section>
+
+<!-- 历次叠加 -->
+<section class="card">
+  <div class="card-head">
+    <h2>历次运行曲线叠加（横轴=开工后秒数）</h2>
+    <button id="refreshHistory" class="btn">刷新历史</button>
+  </div>
+  <svg id="historySvg" viewBox="0 0 900 300" preserveAspectRatio="none"></svg>
+  <div id="historyLegend" class="legend"></div>
+</section>
+
+<!-- 事件流 -->
+<section class="card">
+  <h2>运行事件（停滞 / 恢复 / 追加 / 修正 / 续跑）</h2>
+  <ul id="eventList" class="event-list"></ul>
+</section>
+
+<footer class="foot" id="foot"></footer>
+<script src="app.js"></script>
+</body>
+</html>

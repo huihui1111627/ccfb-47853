@@ -16,3 +16,10 @@ node_modules/
 __pycache__/
 .venv/
 venv/
+
+# 运行期产物：历史记录、checkpoint、自测 JSON、编译出的二进制
+testdata/history/
+testdata/cp/
+testdata/selftest-report.json
+*.tmp
+/fp-*
